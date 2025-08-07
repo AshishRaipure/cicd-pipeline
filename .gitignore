@@ -1,0 +1,110 @@
+# IDE files
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+env/
+venv/
+.env
+*.egg-info/
+dist/
+build/
+
+# Java
+target/
+*.class
+*.jar
+*.war
+*.ear
+.classpath
+.project
+.settings/
+
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json
+yarn.lock
+
+# Go
+*.exe
+*.dll
+*.so
+*.dylib
+vendor/
+
+# Docker
+.dockerignore
+
+# Kubernetes
+*.kubeconfig
+kubeconfig
+
+# Secrets and credentials
+*.pem
+*.key
+*.crt
+*.p12
+secrets.yaml
+*-secret.yaml
+*-secrets.yaml
+credentials
+.env.*
+
+# AWS
+.aws/
+*.tfstate
+*.tfstate.*
+.terraform/
+
+# Logs
+*.log
+logs/
+*.out
+
+# Temporary files
+*.tmp
+*.bak
+*.backup
+*.cache
+*.temp
+.tmp/
+
+# Build artifacts
+bin/
+obj/
+out/
+
+# Test coverage
+coverage/
+*.coverage
+.coverage
+htmlcov/
+
+# Local configuration
+local-config/
+*.local
+
+# Backup files
+*.orig
+*.save
+
+# Archives
+*.zip
+*.tar.gz
+*.tgz
+*.rar 

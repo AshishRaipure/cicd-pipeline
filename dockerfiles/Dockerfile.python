@@ -1,0 +1,75 @@
+# Multi-stage Dockerfile for Python Applications
+# Supports pip, pipenv, and poetry
+
+# Stage 1: Build stage
+FROM python:3.11-slim AS builder
+
+# Install build dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    gcc \
+    g++ \
+    make \
+    libpq-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# Copy dependency files based on package manager
+COPY requirements*.txt pyproject.toml poetry.lock Pipfile* ./
+
+# Install dependencies based on what's available
+RUN if [ -f requirements.txt ]; then \
+        pip install --no-cache-dir --user -r requirements.txt; \
+    elif [ -f Pipfile ]; then \
+        pip install --no-cache-dir pipenv && \
+        pipenv install --deploy --system; \
+    elif [ -f pyproject.toml ]; then \
+        pip install --no-cache-dir poetry && \
+        poetry config virtualenvs.create false && \
+        poetry install --no-dev --no-interaction --no-ansi; \
+    fi
+
+# Stage 2: Runtime stage
+FROM python:3.11-slim
+
+# Install runtime dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    curl \
+    libpq5 \
+    && rm -rf /var/lib/apt/lists/*
+
+# Create non-root user
+RUN groupadd -r appgroup && useradd -r -g appgroup appuser
+
+WORKDIR /app
+
+# Copy Python packages from builder
+COPY --from=builder --chown=appuser:appgroup /root/.local /home/appuser/.local
+COPY --from=builder --chown=appuser:appgroup /usr/local/lib/python3.11/site-packages /usr/local/lib/python3.11/site-packages
+
+# Copy application code
+COPY --chown=appuser:appgroup . .
+
+# Set Python environment variables
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PATH=/home/appuser/.local/bin:$PATH \
+    PYTHONPATH=/app
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+    CMD curl -f http://localhost:8000/health || exit 1
+
+# Switch to non-root user
+USER appuser
+
+EXPOSE 8000
+
+# Default command for common frameworks
+CMD if [ -f manage.py ]; then \
+        python manage.py migrate && python manage.py runserver 0.0.0.0:8000; \
+    elif [ -f app.py ] || [ -f main.py ]; then \
+        gunicorn --bind 0.0.0.0:8000 --workers 4 --timeout 120 ${APP_MODULE:-app:app}; \
+    else \
+        python -m uvicorn main:app --host 0.0.0.0 --port 8000; \
+    fi 

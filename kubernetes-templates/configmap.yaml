@@ -1,0 +1,67 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{APP_NAME}}-config
+  namespace: {{NAMESPACE}}
+  labels:
+    app: {{APP_NAME}}
+    managed-by: jenkins
+data:
+  # Application Configuration
+  APP_ENV: "production"
+  APP_NAME: "{{APP_NAME}}"
+  APP_VERSION: "{{APP_VERSION}}"
+  LOG_LEVEL: "info"
+  LOG_FORMAT: "json"
+  
+  # Server Configuration
+  SERVER_PORT: "8080"
+  SERVER_HOST: "0.0.0.0"
+  SERVER_TIMEOUT: "30s"
+  MAX_CONNECTIONS: "1000"
+  
+  # Database Configuration (non-sensitive)
+  DB_HOST: "postgres.{{NAMESPACE}}.svc.cluster.local"
+  DB_PORT: "5432"
+  DB_NAME: "{{APP_NAME}}_db"
+  DB_SSL_MODE: "require"
+  DB_MAX_CONNECTIONS: "100"
+  DB_CONNECTION_TIMEOUT: "30s"
+  
+  # Redis Configuration
+  REDIS_HOST: "redis.{{NAMESPACE}}.svc.cluster.local"
+  REDIS_PORT: "6379"
+  REDIS_DB: "0"
+  REDIS_MAX_CONNECTIONS: "50"
+  
+  # Monitoring Configuration
+  METRICS_ENABLED: "true"
+  METRICS_PORT: "9090"
+  TRACING_ENABLED: "true"
+  TRACING_ENDPOINT: "http://jaeger-collector.monitoring.svc.cluster.local:14268/api/traces"
+  
+  # Feature Flags
+  FEATURE_NEW_UI: "false"
+  FEATURE_BETA_API: "false"
+  FEATURE_CACHE_ENABLED: "true"
+  
+  # Application specific config file
+  app.yaml: |
+    server:
+      port: 8080
+      graceful_shutdown_timeout: 30s
+    
+    logging:
+      level: info
+      format: json
+      output: stdout
+    
+    cache:
+      type: redis
+      ttl: 3600
+      max_size: 1000
+    
+    rate_limiting:
+      enabled: true
+      requests_per_minute: 60
+      burst: 10 
